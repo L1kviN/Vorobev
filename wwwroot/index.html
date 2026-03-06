@@ -1,0 +1,791 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 30px;
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #34495e;
+        }
+
+        .auth-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .auth-form {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 500;
+                font-size: 14px;
+                color: #495057;
+            }
+
+            .form-group input {
+                width: 100%;
+                padding: 10px 12px;
+                border: 1px solid #ced4da;
+                border-radius: 4px;
+                font-size: 14px;
+                transition: all 0.2s;
+                font-family: inherit;
+                background-color: white;
+            }
+
+                .form-group input:focus {
+                    outline: none;
+                    border-color: #3498db;
+                    box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+                }
+
+                .form-group input::placeholder {
+                    color: #adb5bd;
+                }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+            button:hover {
+                background: #2980b9;
+            }
+
+            button:active {
+                transform: translateY(1px);
+            }
+
+        .logout-btn {
+            background: #e74c3c;
+            width: auto;
+            padding: 8px 20px;
+            margin-left: 15px;
+            text-transform: none;
+        }
+
+            .logout-btn:hover {
+                background: #c0392b;
+            }
+
+        .customers-section {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .add-btn {
+            width: auto;
+            padding: 10px 20px;
+            background: #2ecc71;
+            text-transform: none;
+        }
+
+            .add-btn:hover {
+                background: #27ae60;
+            }
+
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+            color: #2c3e50;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .action-cell {
+            white-space: nowrap;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin: 0 3px;
+            font-size: 12px;
+            width: auto;
+            display: inline-block;
+            text-transform: none;
+        }
+
+        .edit-btn {
+            background: #f39c12;
+        }
+
+            .edit-btn:hover {
+                background: #e67e22;
+            }
+
+        .delete-btn {
+            background: #e74c3c;
+        }
+
+            .delete-btn:hover {
+                background: #c0392b;
+            }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+            .modal-buttons button {
+                flex: 1;
+            }
+
+        .cancel-btn {
+            background: #95a5a6;
+        }
+
+            .cancel-btn:hover {
+                background: #7f8c8d;
+            }
+
+        .message {
+            padding: 12px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+            .user-info span {
+                color: #2c3e50;
+                font-weight: 500;
+            }
+
+                .user-info span i {
+                    color: #7f8c8d;
+                    margin-right: 8px;
+                }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .auth-container {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .table-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .action-btn {
+                margin: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Customers Management System</h1>
+        <div id="message" class="message"></div>
+        <div id="authBlock">
+            <div class="auth-container">
+                <div class="auth-form">
+                    <h3>Вход в систему</h3>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email"
+                               id="loginEmail"
+                               placeholder="example@domain.com"
+                               autocomplete="off"
+                               value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password"
+                               id="loginPassword"
+                               placeholder="••••••••"
+                               autocomplete="new-password"
+                               value="">
+                    </div>
+                    <button onclick="login()">Войти</button>
+                </div>
+                <div class="auth-form">
+                    <h3>Регистрация</h3>
+                    <div class="form-group">
+                        <label>Имя пользователя</label>
+                        <input type="text"
+                               id="regUsername"
+                               placeholder="Введите имя"
+                               autocomplete="off"
+                               value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email"
+                               id="regEmail"
+                               placeholder="example@domain.com"
+                               autocomplete="off"
+                               value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password"
+                               id="regPassword"
+                               placeholder="Минимум 6 символов"
+                               autocomplete="new-password"
+                               value="">
+                    </div>
+                    <button onclick="register()">Зарегистрироваться</button>
+                </div>
+            </div>
+        </div>
+        <div id="customersBlock" class="customers-section">
+            <div class="user-info">
+                <span>
+                    <i>👤</i> Пользователь: <span id="currentUser"></span>
+                </span>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+
+            <div class="table-header">
+                <h2>Список клиентов</h2>
+                <button class="add-btn" onclick="openAddModal()">+ Добавить клиента</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя</th>
+                            <th>Email</th>
+                            <th>Адрес</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody">
+                        <tr>
+                            <td colspan="5" class="loading">Загрузка данных...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Добавить клиента</h3>
+            <form id="customerForm" onsubmit="return false;">
+                <input type="hidden" id="customerId">
+                <div class="form-group">
+                    <label>Имя <span style="color: #e74c3c;">*</span></label>
+                    <input type="text"
+                           id="name"
+                           required
+                           placeholder="Введите полное имя"
+                           autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Email <span style="color: #e74c3c;">*</span></label>
+                    <input type="email"
+                           id="email"
+                           required
+                           placeholder="example@domain.com"
+                           autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Адрес</label>
+                    <input type="text"
+                           id="address"
+                           placeholder="Введите адрес"
+                           autocomplete="off">
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" onclick="saveCustomer()">Сохранить</button>
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = '';
+        let token = localStorage.getItem('token');
+        let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+        function clearAllInputs() {
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('loginEmail').setAttribute('value', '');
+            document.getElementById('loginPassword').setAttribute('value', '');
+            document.getElementById('regUsername').setAttribute('value', '');
+            document.getElementById('regEmail').setAttribute('value', '');
+            document.getElementById('regPassword').setAttribute('value', '');
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            clearAllInputs();
+
+            if (token && currentUser) {
+                showCustomersBlock();
+                loadCustomers();
+            }
+        });
+
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+                messageEl.textContent = '';
+            }, 3000);
+        }
+
+        async function apiCall(url, method = 'GET', data = null) {
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            };
+
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            const options = {
+                method,
+                headers,
+                credentials: 'include'
+            };
+
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            const response = await fetch(url, options);
+
+            if (response.status === 401) {
+                logout();
+                throw new Error('Сессия истекла');
+            }
+
+            return response;
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (!username || !email || !password) {
+                showMessage('Заполните все обязательные поля', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('Пароль должен содержать минимум 6 символов', 'error');
+                return;
+            }
+
+            try {
+                const response = await apiCall('/api/auth/register', 'POST', {
+                    username,
+                    email,
+                    password
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('Регистрация выполнена успешно', 'success');
+
+                    token = data.token;
+                    currentUser = { username: data.username, email: data.email };
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    showCustomersBlock();
+                    loadCustomers();
+                    document.getElementById('regUsername').value = '';
+                    document.getElementById('regEmail').value = '';
+                    document.getElementById('regPassword').value = '';
+                } else {
+                    showMessage(data.message || 'Ошибка регистрации', 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка соединения с сервером', 'error');
+                console.error('Register error:', error);
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showMessage('Заполните все поля', 'error');
+                return;
+            }
+
+            try {
+                const response = await apiCall('/api/auth/login', 'POST', {
+                    email,
+                    password
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('Вход выполнен успешно', 'success');
+
+                    token = data.token;
+                    currentUser = { username: data.username, email: data.email };
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    showCustomersBlock();
+                    loadCustomers();
+                    document.getElementById('loginEmail').value = '';
+                    document.getElementById('loginPassword').value = '';
+                } else {
+                    showMessage(data.message || 'Неверный email или пароль', 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка соединения с сервером', 'error');
+                console.error('Login error:', error);
+            }
+        }
+        function logout() {
+            token = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+
+            document.getElementById('authBlock').style.display = 'block';
+            document.getElementById('customersBlock').style.display = 'none';
+            clearAllInputs();
+            showMessage('Вы вышли из системы', 'success');
+        }
+
+        function showCustomersBlock() {
+            document.getElementById('authBlock').style.display = 'none';
+            document.getElementById('customersBlock').style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUser?.username || '';
+        }
+
+        async function loadCustomers() {
+            const tbody = document.getElementById('customersTableBody');
+
+            try {
+                const response = await apiCall('/api/customer');
+
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки');
+                }
+
+                const customers = await response.json();
+
+                if (customers.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="loading">Нет данных для отображения</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                customers.forEach(customer => {
+                    html += `
+                            <tr>
+                                <td>${customer.id}</td>
+                                <td>${escapeHtml(customer.name || '')}</td>
+                                <td>${escapeHtml(customer.email || '')}</td>
+                                <td>${escapeHtml(customer.address || '')}</td>
+                                <td class="action-cell">
+                                    <button class="action-btn edit-btn" onclick="openEditModal(${customer.id})">✏️ Изменить</button>
+                                    <button class="action-btn delete-btn" onclick="deleteCustomer(${customer.id})">🗑️ Удалить</button>
+                                </td>
+                            </tr>
+                        `;
+                });
+                tbody.innerHTML = html;
+            } catch (error) {
+                tbody.innerHTML = '<tr><td colspan="5" class="loading">Ошибка загрузки данных</td></tr>';
+                showMessage('Ошибка загрузки данных', 'error');
+                console.error('Load customers error:', error);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Добавить клиента';
+            document.getElementById('customerForm').reset();
+            document.getElementById('customerId').value = '';
+            document.getElementById('customerModal').style.display = 'flex';
+        }
+
+        async function openEditModal(id) {
+            try {
+                const response = await apiCall(`/api/customer/${id}`);
+
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки');
+                }
+
+                const customer = await response.json();
+
+                document.getElementById('modalTitle').textContent = 'Редактировать клиента';
+                document.getElementById('customerId').value = customer.id;
+                document.getElementById('name').value = customer.name || '';
+                document.getElementById('email').value = customer.email || '';
+                document.getElementById('address').value = customer.address || '';
+
+                document.getElementById('customerModal').style.display = 'flex';
+            } catch (error) {
+                showMessage('Ошибка загрузки данных клиента', 'error');
+                console.error('Open edit modal error:', error);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('customerModal').style.display = 'none';
+            document.getElementById('customerForm').reset();
+        }
+
+        async function saveCustomer() {
+            const id = document.getElementById('customerId').value;
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const address = document.getElementById('address').value.trim();
+
+            if (!name || !email) {
+                showMessage('Заполните обязательные поля', 'error');
+                return;
+            }
+
+            const customerData = {
+                name: name,
+                email: email,
+                address: address
+            };
+
+            if (id) {
+                customerData.id = parseInt(id);
+            }
+
+            try {
+                let response;
+                if (id) {
+                    response = await apiCall(`/api/customer/${id}`, 'PUT', customerData);
+                } else {
+                    response = await apiCall('/api/customer', 'POST', customerData);
+                }
+
+                if (response.ok) {
+                    showMessage(id ? 'Клиент обновлен' : 'Клиент добавлен', 'success');
+                    closeModal();
+                    loadCustomers();
+                } else {
+                    const error = await response.json();
+                    showMessage(error.message || 'Ошибка сохранения', 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка соединения с сервером', 'error');
+                console.error('Save customer error:', error);
+            }
+        }
+
+        async function deleteCustomer(id) {
+            if (!confirm('Вы уверены, что хотите удалить этого клиента?')) {
+                return;
+            }
+
+            try {
+                const response = await apiCall(`/api/customer/${id}`, 'DELETE');
+
+                if (response.ok) {
+                    showMessage('Клиент удален', 'success');
+                    loadCustomers();
+                } else {
+                    const error = await response.json();
+                    showMessage(error.message || 'Ошибка удаления', 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка соединения с сервером', 'error');
+                console.error('Delete customer error:', error);
+            }
+        }
+
+        window.onclick = function (event) {
+            const modal = document.getElementById('customerModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
